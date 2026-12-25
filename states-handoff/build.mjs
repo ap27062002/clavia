@@ -50,12 +50,36 @@ for (const f of ['app.js', 'styles.css', 'artifacts.css']) {
 /* ---------- 4. the placeholder on a field you can type into ---------- */
 const work = read('modules-work.js');
 const hintLine = work.split('\n').findIndex((l) => /dataset\.empty\s*=/.test(l));
-const hint = (work.match(/dataset\.empty\s*=\s*hint\s*\|\|\s*`(.*?)`/) || [])[1] || '';
+/* the source writes it as a template literal; show it as the person reads it */
+const hintRaw = (work.match(/dataset\.empty\s*=\s*hint\s*\|\|\s*`(.*?)`/) || [])[1] || '';
+const hint = hintRaw.replace(/\$\{[^}]*\}/g, '<label>');
 const hintRule = (work.match(/\/\/\s*(a fact we do not have[^\n]*)/) || [])[1] || '';
+
+/* ---------- 5. the settings revamp's own states ---------- */
+/* settings-states.json is a snapshot of the Clavia settings artifact, taken with
+   states-handoff/extract-settings.mjs. It is a DESIGN source, not this app's code:
+   the lines below are what the revamp proposes, not what src/ ships today. The
+   "In the prototype" column is computed, not asserted — each line is looked for in ../src. */
+let settings = { states: [], connectors: [], adminApps: [], source: '' };
+try {
+  settings = JSON.parse(readFileSync(join(here, 'settings-states.json'), 'utf8'));
+} catch { /* the sheet still builds without it; the settings part is simply left out */ }
+
+const srcBlob = LIST_FILES.concat(['settings.js', 'settings-data.js', 'settings-intake.js', 'app.js'])
+  .map((f) => { try { return read(f); } catch { return ''; } }).join('\n');
+/* a line counts as present only if its first clause is in the source, verbatim */
+const inPrototype = (line) => {
+  if (!line) return null;
+  const probe = String(line).split(/[.!?]/)[0].trim();
+  return probe.length > 6 && srcBlob.includes(probe);
+};
 
 /* ---------- render ---------- */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const src_ = (f, l) => `<span class="src">${esc(f)}:${l}</span>`;
+const yn = (v) => v === null ? '<span class="src">—</span>'
+  : v ? '<span class="has">in the prototype</span>'
+      : '<span class="missing">not in the prototype</span>';
 
 const listRows = lists.map((l) => `
       <tr>
@@ -65,6 +89,35 @@ const listRows = lists.map((l) => `
       </tr>`).join('');
 
 const chipRow = [...states].sort().map((s) => `<span class="chip" data-state="${s}">${s}</span>`).join('');
+
+const emptyStates = settings.states.filter((s) => s.state === 'empty');
+const otherStates = settings.states.filter((s) => s.state !== 'empty');
+
+const emptyRows = emptyStates.map((s) => `
+      <tr>
+        <td>${esc(s.page)}</td>
+        <td><span class="line">${esc(s.text)}</span></td>
+        <td><span class="src">${esc(s.testId || '—')}</span></td>
+        <td>${yn(inPrototype(s.text))}</td>
+      </tr>`).join('');
+
+const tagRows = otherStates.map((s) => `
+      <tr>
+        <td>${esc(s.page)}</td>
+        <td><code>${esc(s.state)}</code></td>
+        <td><span class="src">${esc(s.testId || '—')}</span></td>
+      </tr>`).join('');
+
+const connRows = settings.connectors.map((c) => `
+      <tr>
+        <td><code>${esc(c.key || '—')}</code></td>
+        <td><code>${esc(c.state)}</code></td>
+        <td>${c.line ? esc(c.line) : '<span class="blank">no line</span>'}</td>
+        <td>${yn(c.line ? inPrototype(c.line) : null)}</td>
+      </tr>`).join('');
+
+const adminAdded = settings.adminApps.filter((a) => a.state === 'added').length;
+const adminNot = settings.adminApps.filter((a) => a.state === 'not-added');
 
 const html = `<!DOCTYPE html>
 <html lang="en">
@@ -105,6 +158,11 @@ tr:hover td{background:var(--hov)}
 .chip[data-state="stale"],.chip[data-state="past"]{color:var(--ink3)}
 .chip[data-state="off"]{color:var(--ink3);text-decoration:line-through}
 .note{border-left:2px solid var(--line);padding:2px 0 2px 14px;color:var(--ink2);margin:14px 0}
+.has{color:var(--navy);font-size:13px}
+.missing{color:var(--red);font-size:13px}
+.part{margin:64px 0 0;padding-top:28px;border-top:2px solid var(--line)}
+.part h2{margin-top:0}
+.from{background:var(--hov);border-radius:8px;padding:12px 14px;color:var(--ink2);font-size:13px;margin:0 0 20px}
 code{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--hov);padding:1px 5px;border-radius:4px}
 footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink3);font-size:13px}
 </style>
@@ -145,7 +203,52 @@ explains itself, so a second line would repeat it.</div>
 unless the caller passes its own. ${src_('modules-work.js', hintLine + 1)}</p>
 ${hintRule ? `<div class="note">${esc(hintRule)}</div>` : ''}
 
-<footer>Generated from <code>src/</code> on ${new Date().toISOString().slice(0, 10)}.
+${settings.states.length ? `
+<div class="part">
+<h1 style="font-size:22px">Part two — the settings revamp</h1>
+<p class="from"><b>This part is a design source, not this app's code.</b> It is read from the
+Clavia settings artifact (${esc(settings.source)}), which proposes a revamped Settings.
+The right-hand column is <em>computed</em>, not asserted: each line is looked for verbatim in
+<code>src/</code>, so "not in the prototype" means the prototype does not say that today.</p>
+
+<h2>Empty states the revamp adds</h2>
+<p>Every list in the revamp that says something when it holds nothing.</p>
+<table>
+  <thead><tr><th>Page</th><th>What it says</th><th>Test id</th><th>Code to code</th></tr></thead>
+  <tbody>${emptyRows}
+  </tbody>
+</table>
+
+<h2>Connectors</h2>
+<p>Three states, not two: an app can be connected, not connected, or <em>not provisioned for the
+workspace at all</em> — which reads as "not connected" unless its own line says otherwise.</p>
+<table>
+  <thead><tr><th>App</th><th>State</th><th>Its line</th><th>Code to code</th></tr></thead>
+  <tbody>${connRows}
+  </tbody>
+</table>
+<div class="note">A connected row carries the identity it is connected as, and offers Reconnect,
+Turn off and Disconnect. A not-connected row offers only Connect. The third state looks identical to
+the second except for its line, so the line is the only thing telling the person why Connect will not help.</div>
+
+<h2>Who the connection belongs to</h2>
+<p>The admin list carries a second state on each app: ${adminAdded} of
+${settings.adminApps.length} are added to the workspace${adminNot.length ? `, and
+${adminNot.map((a) => `<code>${esc(a.key)}</code>`).join(', ')} ${adminNot.length === 1 ? 'is' : 'are'} not`
+  : ''}. Every added app is set to <code>person</code> — each person connects their own account.</p>
+
+<h2>States the revamp declares in markup</h2>
+<p>The revamp tags elements with <code>data-test-state</code>. <b>The prototype uses this attribute
+nowhere</b> — nor <code>data-test-id</code>, which appears 0 times in <code>src/</code>. So none of the
+hooks below exist here yet, though the shipped app does use them.</p>
+<table>
+  <thead><tr><th>Page</th><th>State</th><th>Test id</th></tr></thead>
+  <tbody>${tagRows}
+  </tbody>
+</table>
+</div>` : ''}
+
+<footer>Generated from <code>src/</code>${settings.states.length ? ' and <code>settings-states.json</code>' : ''} on ${new Date().toISOString().slice(0, 10)}.
 Re-run <code>node states-handoff/build.mjs</code> after changing any state string.</footer>
 
 </div>

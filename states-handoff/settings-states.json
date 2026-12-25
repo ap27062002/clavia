@@ -1,0 +1,210 @@
+{
+ "source": "https://claude.ai/artifact/PXYboQ2FrB5Rz51pk5a1og (Clavia settings), version 1798119587-f4cc",
+ "takenAt": "2026-12-25",
+ "states": [
+  {
+   "page": "L-skillnew",
+   "state": "empty",
+   "testId": "settings-skills-empty",
+   "text": "No skills yet. A skill is reusable instructions that teach Clavia how you work. Build one with AI"
+  },
+  {
+   "page": "approvals",
+   "state": "empty",
+   "testId": "settings-approvals-empty",
+   "text": "No approval rules yet."
+  },
+  {
+   "page": "apps",
+   "state": "ready",
+   "testId": "settings-apps-page",
+   "text": "Get App &amp; Extension Slack app Put Clavia in your workspace, so the business can ask legal in a channel or a direct message and get the answer in the same thread. Install #ask-legal PS Priya Shah B"
+  },
+  {
+   "page": "connectors",
+   "state": "ready",
+   "testId": "settings-apps",
+   "text": "Clavia’s apps Choose which apps Clavia may read, and through whose account. Only legal admins see this. SharePoint Each person’s own account Edit Google Drive Each person’s own account Edit OneDrive E"
+  },
+  {
+   "page": "forms",
+   "state": "editable",
+   "testId": "settings-readonly",
+   "text": "Built-in fields stay in place and can’t be moved or removed. Field Type Required Request title Type Free text Required Counterparty name Type Free text Required Counterparty address Type Free text Req"
+  },
+  {
+   "page": "general",
+   "state": "ready",
+   "testId": "settings-general-profile",
+   "text": "Profile Avatar E Full Name What should Clavia call you? Instructions for Clavia Clavia will keep these instructions in mind across all chats"
+  },
+  {
+   "page": "general",
+   "state": "ready",
+   "testId": "settings-general-workspace",
+   "text": "Workspace Company name Time zone Kolkata (GMT+5:30) Working days Mon Tue Wed Thu Fri Sat Sun Day start 00:00 00:30 01:00 01:30 02:00 02:30 03:00 03:30 04:00 04:30 05:00 05:30 06:00 06:30 07:00 07:30 0"
+  },
+  {
+   "page": "iprops",
+   "state": "editable",
+   "testId": "settings-readonly",
+   "text": "Built-in fields stay in place and can’t be moved or removed. Field Type Created by Last updated Request 15 Request type Single select Clavia 24 Dec Document type Single select Clavia 24 Dec Status Sin"
+  },
+  {
+   "page": "memory",
+   "state": "ready",
+   "testId": "settings-memory-generate",
+   "text": "Generate memory from chats Allow Clavia to remember relevant context from your chats. This setting controls memory for both chats and projects"
+  },
+  {
+   "page": "memory",
+   "state": "empty",
+   "testId": "settings-memory-list-empty",
+   "text": "No memories yet"
+  },
+  {
+   "page": "notifications",
+   "state": "ready",
+   "testId": "settings-notifications-page",
+   "text": "Notifications Requests assigned to me A message when a request is given to you Slack Microsoft Teams Gmail Outlook Daily digest One message with where your requests stand Send at 9:00 AM Slack Microso"
+  },
+  {
+   "page": "ob-props",
+   "state": "editable",
+   "testId": "settings-readonly",
+   "text": "Built-in fields stay in place and can’t be moved or removed. Field Type Created by Last updated Obligation 9 Status Single select Clavia 24 Dec Due date Date Clavia 24 Dec Owner Person Clavia 24 Dec R"
+  },
+  {
+   "page": "rprops",
+   "state": "editable",
+   "testId": "settings-readonly",
+   "text": "Built-in fields stay in place and can’t be moved or removed. Field Type Created by Last updated Document Fields 8 Counterparty name Free text Clavia 24 Dec Document type Single select Clavia 24 Dec St"
+  },
+  {
+   "page": "skills",
+   "state": "empty",
+   "testId": "settings-skills-empty",
+   "text": "No skills yet. A skill is reusable instructions that teach Clavia how you work. Build one with AI"
+  },
+  {
+   "page": "tprops",
+   "state": "editable",
+   "testId": "settings-readonly",
+   "text": "Built-in fields stay in place and can’t be moved or removed. Field Type Created by Last updated About 3 Type Single select Clavia 24 Dec Governing law Jurisdiction Clavia 24 Dec Language Language Clav"
+  }
+ ],
+ "connectors": [
+  {
+   "key": "microsoft_outlook",
+   "state": "connected",
+   "line": "Connected as elena@lumenanalytics.com",
+   "level": null,
+   "actions": [
+    "reconnect",
+    "turn-off",
+    "disconnect"
+   ]
+  },
+  {
+   "key": "microsoft_sharepoint_graph",
+   "state": "not-connected",
+   "line": null,
+   "level": null,
+   "actions": [
+    "connect"
+   ]
+  },
+  {
+   "key": "gdrive",
+   "state": "not-connected",
+   "line": null,
+   "level": null,
+   "actions": [
+    "connect"
+   ]
+  },
+  {
+   "key": "microsoft_onedrive",
+   "state": "not-connected",
+   "line": null,
+   "level": null,
+   "actions": [
+    "connect"
+   ]
+  },
+  {
+   "key": "dropbox",
+   "state": "not-connected",
+   "line": null,
+   "level": null,
+   "actions": [
+    "connect"
+   ]
+  },
+  {
+   "key": "docusign",
+   "state": "not-connected",
+   "line": "Not added to Clavia yet. Ask your admin to add DocuSign.",
+   "level": null,
+   "actions": [
+    "connect"
+   ]
+  }
+ ],
+ "adminApps": [
+  {
+   "key": "sharepoint",
+   "state": "added",
+   "line": null,
+   "level": "person"
+  },
+  {
+   "key": "googleDrive",
+   "state": "added",
+   "line": null,
+   "level": "person"
+  },
+  {
+   "key": "oneDrive",
+   "state": "added",
+   "line": null,
+   "level": "person"
+  },
+  {
+   "key": "dropbox",
+   "state": "added",
+   "line": null,
+   "level": "person"
+  },
+  {
+   "key": "docusign",
+   "state": "not-added",
+   "line": null,
+   "level": "person"
+  },
+  {
+   "key": "outlook",
+   "state": "added",
+   "line": null,
+   "level": "person"
+  },
+  {
+   "key": "slack",
+   "state": "added",
+   "line": null,
+   "level": "person"
+  },
+  {
+   "key": "teams",
+   "state": "added",
+   "line": null,
+   "level": "person"
+  },
+  {
+   "key": "gmail",
+   "state": "added",
+   "line": null,
+   "level": "person"
+  }
+ ]
+}

@@ -12,8 +12,10 @@ Re-run it after changing any state string. Do not edit `index.html` by hand — 
 ## What's in the folder
 | File | What it is |
 |---|---|
-| `index.html` | The sheet: the three list states, every module's own empty line, the row state marks, and the placeholder on an editable field. Each one quoted from source, with the file and line it came from. |
-| `build.mjs` | Reads `../src` and writes `index.html`. Nothing on the page is typed by hand. |
+| `index.html` | The sheet. **Part one** is this app: the three list states, every module's own empty line, the row state marks, the placeholder on an editable field. **Part two** is the settings revamp. |
+| `build.mjs` | Reads `../src` and `settings-states.json`, writes `index.html`. Nothing on the page is typed by hand. |
+| `settings-states.json` | A snapshot of the settings revamp's states. Committed so the page builds without reaching the network. |
+| `extract-settings.mjs` | Takes that snapshot from the settings artifact's own `pages.js`. Re-run it when the artifact changes. |
 
 ## The three states a list can be in
 One place renders all three (`src/modules.js`), so every module behaves the same way.
@@ -47,7 +49,61 @@ Six marks a row can carry, from `data-state`: `done`, `off`, `past`, `running`, 
 An editable field with no value yet shows a prompt rather than a dash — `Add <label>` unless the caller
 passes its own. The rule in the source is worth repeating here: *a fact we do not have is left out, not dashed.*
 
+---
+
+# Part two: the settings revamp
+
+**This part is a design source, not this app's code.** It is read from the Clavia settings artifact,
+which proposes a revamped Settings — General, Memory, Connectors, Skills, Notifications, and the
+Workspace and Intake pages. The snapshot lives in `settings-states.json`.
+
+```
+node states-handoff/extract-settings.mjs <path-to-the-artifact's pages.js> [url] [version]
+node states-handoff/build.mjs
+```
+
+The artifact's own files are **not** committed here: they are published outside this repo and are
+someone else's markup. Only the snapshot is.
+
+## Code to code
+The right-hand column on the sheet is **computed, not asserted**: each line is looked for verbatim in
+`../src`. "Not in the prototype" means the prototype does not say that today — it is a gap to close
+or a difference to decide on, not a bug.
+
+What that comparison found:
+
+| The revamp says | Here today |
+|---|---|
+| `No skills yet. A skill is reusable instructions that teach Clavia how you work.` | **present** — `skills.js` |
+| `No approval rules yet.` | missing |
+| `No memories yet` | missing |
+| `Connected as <email>` on a connected app | missing — the prototype says `Connected`, without the identity |
+| `Not added to Clavia yet. Ask your admin to add <app>.` | missing — the prototype has no such state |
+
+## Connectors: three states, not two
+An app can be **connected**, **not connected**, or **not provisioned for the workspace at all**.
+The third looks identical to the second — both show a `Connect` button — except for its line.
+So the line is the only thing telling the person why pressing Connect will not help them.
+
+A connected row also carries the account it is connected as, and offers Reconnect, Turn off and
+Disconnect; a not-connected row offers only Connect.
+
+The admin list adds a second dimension: eight of the nine apps are added to the workspace,
+`docusign` is not, and every added app is set to `person` — each person connects their own account.
+
+## The hooks do not exist here
+The revamp tags elements with `data-test-state` (`ready`, `editable`, `empty`) and `data-test-id`.
+**The prototype uses neither: `data-test-id` appears 0 times in `src/`.** The shipped app does use
+them, so this is a gap between the prototype and both the revamp and production — worth knowing
+before anyone writes a test against the prototype.
+
+---
+
 ## What this hand-off does not cover
-Only the states above are read from source today. Not included, because the prototype has no single
-place that owns them: the working/loading surfaces (see `handoff/` for the quill's `work` state),
-error and no-access screens, and per-screen first-run states.
+Part one reads only the states listed above from source. Not included, because the prototype has no
+single place that owns them: the working/loading surfaces (see `handoff/` for the quill's `work`
+state), error and no-access screens, and per-screen first-run states.
+
+Part two covers only states the revamp **declares** — tagged with `data-test-state`, or carried in a
+connector row's controls. A state the revamp draws without marking it is not picked up, so this is a
+floor on what the revamp has, not a ceiling.

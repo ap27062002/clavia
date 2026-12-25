@@ -37,6 +37,11 @@ tr:hover td{background:var(--hov)}
 .chip[data-state="stale"],.chip[data-state="past"]{color:var(--ink3)}
 .chip[data-state="off"]{color:var(--ink3);text-decoration:line-through}
 .note{border-left:2px solid var(--line);padding:2px 0 2px 14px;color:var(--ink2);margin:14px 0}
+.has{color:var(--navy);font-size:13px}
+.missing{color:var(--red);font-size:13px}
+.part{margin:64px 0 0;padding-top:28px;border-top:2px solid var(--line)}
+.part h2{margin-top:0}
+.from{background:var(--hov);border-radius:8px;padding:12px 14px;color:var(--ink2);font-size:13px;margin:0 0 20px}
 code{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--hov);padding:1px 5px;border-radius:4px}
 footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink3);font-size:13px}
 </style>
@@ -123,11 +128,170 @@ explains itself, so a second line would repeat it.</div>
 <div class="chips"><span class="chip" data-state="done">done</span><span class="chip" data-state="off">off</span><span class="chip" data-state="past">past</span><span class="chip" data-state="running">running</span><span class="chip" data-state="stale">stale</span><span class="chip" data-state="waiting">waiting</span></div>
 
 <h2>A field you can type into</h2>
-<p>An editable field that has no value yet shows a prompt rather than a dash: <code>Add ${label.toLowerCase()}</code>,
+<p>An editable field that has no value yet shows a prompt rather than a dash: <code>Add &lt;label&gt;</code>,
 unless the caller passes its own. <span class="src">modules-work.js:1803</span></p>
 <div class="note">a fact we do not have is left out, not dashed</div>
 
-<footer>Generated from <code>src/</code> on 2026-12-25.
+
+<div class="part">
+<h1 style="font-size:22px">Part two — the settings revamp</h1>
+<p class="from"><b>This part is a design source, not this app's code.</b> It is read from the
+Clavia settings artifact (https://claude.ai/artifact/PXYboQ2FrB5Rz51pk5a1og (Clavia settings), version 1798119587-f4cc), which proposes a revamped Settings.
+The right-hand column is <em>computed</em>, not asserted: each line is looked for verbatim in
+<code>src/</code>, so "not in the prototype" means the prototype does not say that today.</p>
+
+<h2>Empty states the revamp adds</h2>
+<p>Every list in the revamp that says something when it holds nothing.</p>
+<table>
+  <thead><tr><th>Page</th><th>What it says</th><th>Test id</th><th>Code to code</th></tr></thead>
+  <tbody>
+      <tr>
+        <td>L-skillnew</td>
+        <td><span class="line">No skills yet. A skill is reusable instructions that teach Clavia how you work. Build one with AI</span></td>
+        <td><span class="src">settings-skills-empty</span></td>
+        <td><span class="has">in the prototype</span></td>
+      </tr>
+      <tr>
+        <td>approvals</td>
+        <td><span class="line">No approval rules yet.</span></td>
+        <td><span class="src">settings-approvals-empty</span></td>
+        <td><span class="missing">not in the prototype</span></td>
+      </tr>
+      <tr>
+        <td>memory</td>
+        <td><span class="line">No memories yet</span></td>
+        <td><span class="src">settings-memory-list-empty</span></td>
+        <td><span class="missing">not in the prototype</span></td>
+      </tr>
+      <tr>
+        <td>skills</td>
+        <td><span class="line">No skills yet. A skill is reusable instructions that teach Clavia how you work. Build one with AI</span></td>
+        <td><span class="src">settings-skills-empty</span></td>
+        <td><span class="has">in the prototype</span></td>
+      </tr>
+  </tbody>
+</table>
+
+<h2>Connectors</h2>
+<p>Three states, not two: an app can be connected, not connected, or <em>not provisioned for the
+workspace at all</em> — which reads as "not connected" unless its own line says otherwise.</p>
+<table>
+  <thead><tr><th>App</th><th>State</th><th>Its line</th><th>Code to code</th></tr></thead>
+  <tbody>
+      <tr>
+        <td><code>microsoft_outlook</code></td>
+        <td><code>connected</code></td>
+        <td>Connected as elena@lumenanalytics.com</td>
+        <td><span class="missing">not in the prototype</span></td>
+      </tr>
+      <tr>
+        <td><code>microsoft_sharepoint_graph</code></td>
+        <td><code>not-connected</code></td>
+        <td><span class="blank">no line</span></td>
+        <td><span class="src">—</span></td>
+      </tr>
+      <tr>
+        <td><code>gdrive</code></td>
+        <td><code>not-connected</code></td>
+        <td><span class="blank">no line</span></td>
+        <td><span class="src">—</span></td>
+      </tr>
+      <tr>
+        <td><code>microsoft_onedrive</code></td>
+        <td><code>not-connected</code></td>
+        <td><span class="blank">no line</span></td>
+        <td><span class="src">—</span></td>
+      </tr>
+      <tr>
+        <td><code>dropbox</code></td>
+        <td><code>not-connected</code></td>
+        <td><span class="blank">no line</span></td>
+        <td><span class="src">—</span></td>
+      </tr>
+      <tr>
+        <td><code>docusign</code></td>
+        <td><code>not-connected</code></td>
+        <td>Not added to Clavia yet. Ask your admin to add DocuSign.</td>
+        <td><span class="missing">not in the prototype</span></td>
+      </tr>
+  </tbody>
+</table>
+<div class="note">A connected row carries the identity it is connected as, and offers Reconnect,
+Turn off and Disconnect. A not-connected row offers only Connect. The third state looks identical to
+the second except for its line, so the line is the only thing telling the person why Connect will not help.</div>
+
+<h2>Who the connection belongs to</h2>
+<p>The admin list carries a second state on each app: 8 of
+9 are added to the workspace, and
+<code>docusign</code> is not. Every added app is set to <code>person</code> — each person connects their own account.</p>
+
+<h2>States the revamp declares in markup</h2>
+<p>The revamp tags elements with <code>data-test-state</code>. <b>The prototype uses this attribute
+nowhere</b> — nor <code>data-test-id</code>, which appears 0 times in <code>src/</code>. So none of the
+hooks below exist here yet, though the shipped app does use them.</p>
+<table>
+  <thead><tr><th>Page</th><th>State</th><th>Test id</th></tr></thead>
+  <tbody>
+      <tr>
+        <td>apps</td>
+        <td><code>ready</code></td>
+        <td><span class="src">settings-apps-page</span></td>
+      </tr>
+      <tr>
+        <td>connectors</td>
+        <td><code>ready</code></td>
+        <td><span class="src">settings-apps</span></td>
+      </tr>
+      <tr>
+        <td>forms</td>
+        <td><code>editable</code></td>
+        <td><span class="src">settings-readonly</span></td>
+      </tr>
+      <tr>
+        <td>general</td>
+        <td><code>ready</code></td>
+        <td><span class="src">settings-general-profile</span></td>
+      </tr>
+      <tr>
+        <td>general</td>
+        <td><code>ready</code></td>
+        <td><span class="src">settings-general-workspace</span></td>
+      </tr>
+      <tr>
+        <td>iprops</td>
+        <td><code>editable</code></td>
+        <td><span class="src">settings-readonly</span></td>
+      </tr>
+      <tr>
+        <td>memory</td>
+        <td><code>ready</code></td>
+        <td><span class="src">settings-memory-generate</span></td>
+      </tr>
+      <tr>
+        <td>notifications</td>
+        <td><code>ready</code></td>
+        <td><span class="src">settings-notifications-page</span></td>
+      </tr>
+      <tr>
+        <td>ob-props</td>
+        <td><code>editable</code></td>
+        <td><span class="src">settings-readonly</span></td>
+      </tr>
+      <tr>
+        <td>rprops</td>
+        <td><code>editable</code></td>
+        <td><span class="src">settings-readonly</span></td>
+      </tr>
+      <tr>
+        <td>tprops</td>
+        <td><code>editable</code></td>
+        <td><span class="src">settings-readonly</span></td>
+      </tr>
+  </tbody>
+</table>
+</div>
+
+<footer>Generated from <code>src/</code> and <code>settings-states.json</code> on 2026-12-25.
 Re-run <code>node states-handoff/build.mjs</code> after changing any state string.</footer>
 
 </div>
